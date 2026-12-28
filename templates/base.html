@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cluster Job Manager{% endblock %} | PDC AS04</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Cluster Job Manager <span>REST API Demo</span></div>
+    <nav>
+      <a href="/" class="{{ 'on' if page=='home' }}">Dashboard</a>
+      <a href="/nodes" class="{{ 'on' if page=='nodes' }}">Nodes</a>
+      <a href="/jobs" class="{{ 'on' if page=='jobs' }}">Jobs</a>
+      <a href="/api-tester" class="{{ 'on' if page=='tester' }}">API Tester</a>
+      <a href="/about" class="{{ 'on' if page=='about' }}">About</a>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    PDC (2026F) Assignment 04 &middot; Usman Rauf (BSCS-2Y012613001) &middot; Syed Fateh Ali (BSCS-2Y012613005) &middot; Hassan Sajid (BSCS-2Y012613006)
+  </footer>
+
+  <script src="{{ url_for('static', filename='api.js') }}"></script>
+  {% block script %}{% endblock %}
+</body>
+</html>

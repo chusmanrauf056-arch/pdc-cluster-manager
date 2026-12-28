@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Nodes{% endblock %}
+{% block content %}
+<h1>Cluster Nodes</h1>
+<p class="sub">Add, update and remove computers (nodes) of the cluster. Uses <code>GET</code>, <code>POST</code>, <code>PUT</code> and <code>DELETE</code> on <code>/api/nodes</code>.</p>
+
+<section class="panel">
+  <h2>Add Node <span class="hint">POST /api/nodes</span></h2>
+  <form id="node-form" class="row">
+    <input id="n-name" placeholder="Name e.g. node-04" required>
+    <input id="n-ip" placeholder="IP e.g. 192.168.10.14" required>
+    <input id="n-cores" type="number" min="1" placeholder="CPU cores" required>
+    <select id="n-status"><option>active</option><option selected>idle</option><option>offline</option></select>
+    <button type="submit">Add Node</button>
+  </form>
+  <div id="msg" class="msg"></div>
+</section>
+
+<section class="panel">
+  <h2>All Nodes <span class="hint">GET /api/nodes</span></h2>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>IP Address</th><th>CPU Cores</th><th>Status (PUT)</th><th>Action</th></tr></thead>
+    <tbody id="node-rows"></tbody>
+  </table>
+</section>
+{% include "_log.html" %}
+{% endblock %}
+{% block script %}
+<script>
+async function loadNodes() {
+  const nodes = (await api("GET", "/api/nodes")).data;
+  document.getElementById("node-rows").innerHTML = nodes.map(n => `
+    <tr><td>${n.id}</td><td>${esc(n.name)}</td><td>${esc(n.ip)}</td><td>${n.cpu_cores}</td>
+      <td><select onchange="updateNode(${n.id}, this.value)">
+        ${["active","idle","offline"].map(s => `<option ${s===n.status?"selected":""}>${s}</option>`).join("")}
+      </select></td>
+      <td><button class="danger" onclick="deleteNode(${n.id})">Delete</button></td></tr>`).join("");
+}
+document.getElementById("node-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = {
+    name: document.getElementById("n-name").value,
+    ip: document.getElementById("n-ip").value,
+    cpu_cores: parseInt(document.getElementById("n-cores").value),
+    status: document.getElementById("n-status").value
+  };
+  const r = await api("POST", "/api/nodes", body);
+  showMsg(r.ok ? "Node created with id " + r.data.id : r.data.error, r.ok);
+  if (r.ok) { e.target.reset(); await loadNodes(); showLog(r); }
+});
+async function updateNode(id, status) {
+  const r = await api("PUT", "/api/nodes/" + id, {status});
+  showMsg(r.ok ? "Node " + id + " updated to " + status : r.data.error, r.ok);
+}
+async function deleteNode(id) {
+  const r = await api("DELETE", "/api/nodes/" + id);
+  showMsg(r.ok ? r.data.message : r.data.error, r.ok);
+  const keep = r; await loadNodes(); showLog(keep);
+}
+loadNodes();
+</script>
+{% endblock %}

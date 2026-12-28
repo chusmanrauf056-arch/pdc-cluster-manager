@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<h1>Jobs</h1>
+<p class="sub">Submit jobs to a node, change their status and remove them. Uses <code>/api/jobs</code> with <code>GET</code>, <code>POST</code>, <code>PUT</code> and <code>DELETE</code>.</p>
+
+<section class="panel">
+  <h2>Submit Job <span class="hint">POST /api/jobs</span></h2>
+  <form id="job-form" class="row">
+    <input id="j-title" placeholder="Job title e.g. Sort 1M numbers" required class="wide">
+    <select id="j-node"></select>
+    <button type="submit">Submit Job</button>
+  </form>
+  <div id="msg" class="msg"></div>
+</section>
+
+<section class="panel">
+  <h2>All Jobs <span class="hint">GET /api/jobs?status=...</span></h2>
+  <div class="row filter">
+    <label>Filter by status:</label>
+    <select id="filter" onchange="loadJobs()">
+      <option value="">all</option><option>pending</option><option>running</option><option>completed</option><option>failed</option>
+    </select>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Node</th><th>Status (PUT)</th><th>Created</th><th>Action</th></tr></thead>
+    <tbody id="job-rows"></tbody>
+  </table>
+</section>
+{% include "_log.html" %}
+{% endblock %}
+{% block script %}
+<script>
+let nodeNames = {};
+async function loadNodeOptions() {
+  const nodes = (await api("GET", "/api/nodes")).data;
+  nodeNames = Object.fromEntries(nodes.map(n => [n.id, n.name]));
+  document.getElementById("j-node").innerHTML =
+    nodes.map(n => `<option value="${n.id}">${esc(n.name)} (${n.status})</option>`).join("");
+}
+async function loadJobs() {
+  const f = document.getElementById("filter").value;
+  const jobs = (await api("GET", "/api/jobs" + (f ? "?status=" + f : ""))).data;
+  document.getElementById("job-rows").innerHTML = jobs.map(j => `
+    <tr><td>${j.id}</td><td>${esc(j.title)}</td><td>${j.node_id ? esc(nodeNames[j.node_id] || j.node_id) : "-"}</td>
+      <td><select onchange="updateJob(${j.id}, this.value)">
+        ${["pending","running","completed","failed"].map(s => `<option ${s===j.status?"selected":""}>${s}</option>`).join("")}
+      </select></td>
+      <td>${j.created_at}</td>
+      <td><button class="danger" onclick="deleteJob(${j.id})">Delete</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">No jobs</td></tr>`;
+}
+document.getElementById("job-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = { title: document.getElementById("j-title").value,
+                 node_id: parseInt(document.getElementById("j-node").value) };
+  const r = await api("POST", "/api/jobs", body);
+  showMsg(r.ok ? "Job created with id " + r.data.id : r.data.error, r.ok);
+  if (r.ok) { document.getElementById("j-title").value = ""; await loadJobs(); showLog(r); }
+});
+async function updateJob(id, status) {
+  const r = await api("PUT", "/api/jobs/" + id, {status});
+  showMsg(r.ok ? "Job " + id + " status changed to " + status : r.data.error, r.ok);
+}
+async function deleteJob(id) {
+  const r = await api("DELETE", "/api/jobs/" + id);
+  showMsg(r.ok ? r.data.message : r.data.error, r.ok);
+  await loadJobs(); showLog(r);
+}
+loadNodeOptions().then(loadJobs);
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}API Tester{% endblock %}
+{% block content %}
+<h1>API Tester</h1>
+<p class="sub">Send any HTTP request to the REST API and see the raw JSON response, status code and time – like a mini Postman inside the app.</p>
+
+<section class="panel">
+  <h2>Request</h2>
+  <div class="row">
+    <select id="t-method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+    <input id="t-url" value="/api/nodes" class="wide">
+    <button onclick="send()">Send</button>
+  </div>
+  <label class="lbl2">JSON body (for POST / PUT)</label>
+  <textarea id="t-body" rows="5">{ "name": "node-05", "ip": "192.168.10.15", "cpu_cores": 16, "status": "active" }</textarea>
+  <div class="row examples">
+    <span>Examples:</span>
+    <button class="ghost" onclick="ex('GET','/api/stats','')">GET stats</button>
+    <button class="ghost" onclick="ex('GET','/api/nodes/1','')">GET node 1</button>
+    <button class="ghost" onclick="ex('POST','/api/jobs','{ &quot;title&quot;: &quot;Prime numbers up to 10^7&quot;, &quot;node_id&quot;: 2 }')">POST job</button>
+    <button class="ghost" onclick="ex('PUT','/api/jobs/3','{ &quot;status&quot;: &quot;running&quot; }')">PUT job 3</button>
+    <button class="ghost" onclick="ex('DELETE','/api/jobs/1','')">DELETE job 1</button>
+    <button class="ghost" onclick="ex('GET','/api/nodes/99','')">404 example</button>
+    <button class="ghost" onclick="ex('POST','/api/nodes','{ &quot;name&quot;: &quot;&quot; }')">400 example</button>
+  </div>
+</section>
+{% include "_log.html" %}
+{% endblock %}
+{% block script %}
+<script>
+function ex(m, u, b) {
+  document.getElementById("t-method").value = m;
+  document.getElementById("t-url").value = u;
+  document.getElementById("t-body").value = b;
+}
+async function send() {
+  const m = document.getElementById("t-method").value;
+  const u = document.getElementById("t-url").value;
+  const raw = document.getElementById("t-body").value.trim();
+  let body = null;
+  if ((m === "POST" || m === "PUT") && raw) {
+    try { body = JSON.parse(raw); } catch { showLogText("Invalid JSON in body"); return; }
+  }
+  await api(m, u, body);
+}
+</script>
+{% endblock %}

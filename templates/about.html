@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<h1>About this Application</h1>
+<p class="sub">A small distributed application built on the REST architecture style for the course Parallel and Distributed Computing.</p>
+
+<section class="panel">
+  <h2>Architecture</h2>
+  <div class="arch">
+    <div class="box">Browser (Client)<small>HTML + CSS + JavaScript fetch()</small></div>
+    <div class="arrow">HTTP request &rarr;<br>&larr; JSON response</div>
+    <div class="box">Flask Server<small>REST API /api/...</small></div>
+    <div class="arrow">read / write</div>
+    <div class="box">Data Store<small>data.json</small></div>
+  </div>
+  <ul>
+    <li><b>Client–Server:</b> the user interface (client) is separate from the data and logic (server).</li>
+    <li><b>Stateless:</b> every request carries all the information it needs; the server keeps no session.</li>
+    <li><b>Resources and URIs:</b> nodes and jobs are resources, e.g. <code>/api/nodes/2</code>.</li>
+    <li><b>Uniform interface:</b> standard HTTP methods GET, POST, PUT, DELETE and status codes.</li>
+    <li><b>Representation:</b> data is exchanged in JSON format.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>REST Endpoints</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Success</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td>/api/nodes</td><td>List nodes (optional ?status=)</td><td>200</td></tr>
+      <tr><td>GET</td><td>/api/nodes/&lt;id&gt;</td><td>One node</td><td>200</td></tr>
+      <tr><td>POST</td><td>/api/nodes</td><td>Add a node</td><td>201</td></tr>
+      <tr><td>PUT</td><td>/api/nodes/&lt;id&gt;</td><td>Update a node</td><td>200</td></tr>
+      <tr><td>DELETE</td><td>/api/nodes/&lt;id&gt;</td><td>Remove a node</td><td>200</td></tr>
+      <tr><td>GET</td><td>/api/jobs</td><td>List jobs (optional ?status=)</td><td>200</td></tr>
+      <tr><td>GET</td><td>/api/jobs/&lt;id&gt;</td><td>One job</td><td>200</td></tr>
+      <tr><td>POST</td><td>/api/jobs</td><td>Submit a job</td><td>201</td></tr>
+      <tr><td>PUT</td><td>/api/jobs/&lt;id&gt;</td><td>Update job status / node</td><td>200</td></tr>
+      <tr><td>DELETE</td><td>/api/jobs/&lt;id&gt;</td><td>Remove a job</td><td>200</td></tr>
+      <tr><td>GET</td><td>/api/stats</td><td>Dashboard summary</td><td>200</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Errors: <code>400</code> invalid data, <code>404</code> not found, <code>405</code> method not allowed – always returned as JSON <code>{"error": "..."}</code>.</p>
+</section>
+
+<section class="panel">
+  <h2>Group Members</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Roll No</th></tr></thead>
+    <tbody>
+      <tr><td>Usman Rauf</td><td>BSCS-2Y012613001</td></tr>
+      <tr><td>Syed Fateh Ali</td><td>BSCS-2Y012613005</td></tr>
+      <tr><td>Hassan Sajid</td><td>BSCS-2Y012613006</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Submitted to Dr. Nadeem Qaisar Mehmood &middot; Chenab University, Gujrat</p>
+</section>
+{% endblock %}

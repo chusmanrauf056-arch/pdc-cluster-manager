@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="sub">Live summary of the cluster. All numbers come from the server through <code>GET /api/stats</code> and <code>GET /api/jobs</code>.</p>
+
+<div class="cards" id="cards"><div class="card">Loading...</div></div>
+
+<section class="panel">
+  <h2>Recent Jobs</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Node</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>How this page works</h2>
+  <ol class="steps">
+    <li>The browser (client) loads this HTML page from the Flask server.</li>
+    <li>JavaScript sends <code>GET /api/stats</code> and <code>GET /api/jobs</code> requests using <code>fetch()</code>.</li>
+    <li>The server reads the data store and replies with JSON and status <code>200 OK</code>.</li>
+    <li>JavaScript puts the JSON values into the cards and the table.</li>
+  </ol>
+</section>
+{% include "_log.html" %}
+{% endblock %}
+{% block script %}
+<script>
+async function loadDashboard() {
+  const s = (await api("GET", "/api/stats")).data;
+  const items = [
+    ["Total Nodes", s.total_nodes], ["Active Nodes", s.active_nodes], ["CPU Cores", s.total_cpu_cores],
+    ["Total Jobs", s.total_jobs], ["Pending", s.pending_jobs], ["Running", s.running_jobs], ["Completed", s.completed_jobs]
+  ];
+  document.getElementById("cards").innerHTML = items.map(([k, v]) =>
+    `<div class="card"><div class="num">${v}</div><div class="lbl">${k}</div></div>`).join("");
+
+  const jobs = (await api("GET", "/api/jobs")).data;
+  document.getElementById("recent").innerHTML = jobs.slice(-5).reverse().map(j =>
+    `<tr><td>${j.id}</td><td>${esc(j.title)}</td><td>${j.node_id ?? "-"}</td>
+     <td>${badge(j.status)}</td><td>${j.created_at}</td></tr>`).join("");
+}
+loadDashboard();
+</script>
+{% endblock %}

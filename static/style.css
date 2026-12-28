@@ -1,0 +1,76 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f4f4; color: #1a1a1a; font-size: 15px; }
+code { font-family: Consolas, monospace; background: #ececec; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+
+.topbar { background: #111; color: #fff; display: flex; align-items: center; justify-content: space-between;
+          padding: 0 28px; height: 58px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 18px; }
+.brand span { font-weight: 400; font-size: 12px; color: #aaa; margin-left: 8px; }
+nav a { color: #ccc; text-decoration: none; margin-left: 4px; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+nav a:hover { color: #fff; background: #2a2a2a; }
+nav a.on { color: #111; background: #fff; font-weight: 600; }
+
+main { max-width: 1060px; margin: 0 auto; padding: 26px 20px 30px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { margin: 0 0 12px; font-size: 17px; }
+.sub { color: #555; margin: 0 0 18px; }
+.hint { font-weight: 400; font-size: 12px; color: #777; margin-left: 6px; font-family: Consolas, monospace; }
+
+.panel { background: #fff; border: 1px solid #d6d6d6; border-radius: 6px; padding: 18px 20px; margin-bottom: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.card { background: #fff; border: 1px solid #d6d6d6; border-radius: 6px; padding: 16px; text-align: center; }
+.card .num { font-size: 30px; font-weight: 700; }
+.card .lbl { color: #666; font-size: 13px; margin-top: 2px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e4e4e4; }
+th { background: #f0f0f0; font-weight: 600; }
+td.empty { text-align: center; color: #888; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input, select, textarea { padding: 8px 10px; border: 1px solid #bbb; border-radius: 4px; font-size: 14px; font-family: inherit; }
+input.wide { flex: 1; min-width: 220px; }
+textarea { width: 100%; font-family: Consolas, monospace; font-size: 13px; margin-top: 4px; }
+.lbl2 { display: block; margin-top: 12px; font-size: 13px; color: #555; }
+button { background: #111; color: #fff; border: none; padding: 9px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+button:hover { background: #333; }
+button.danger { background: #fff; color: #b00020; border: 1px solid #b00020; padding: 5px 10px; }
+button.danger:hover { background: #b00020; color: #fff; }
+button.ghost { background: #fff; color: #111; border: 1px solid #bbb; padding: 5px 10px; font-size: 13px; }
+.examples { margin-top: 12px; font-size: 13px; color: #555; }
+.filter { margin-bottom: 10px; font-size: 14px; }
+
+.msg { margin-top: 10px; font-size: 14px; min-height: 18px; }
+.msg.ok { color: #1b6e2a; } .msg.err { color: #b00020; }
+
+.badge { padding: 2px 9px; border-radius: 10px; font-size: 12px; border: 1px solid #999; }
+.b-completed { background: #e6f2e8; border-color: #6aa874; }
+.b-running { background: #e8eef8; border-color: #6f8fc4; }
+.b-pending { background: #f5f5f5; }
+.b-failed { background: #fbe9eb; border-color: #c96a75; }
+
+.log { background: #fafafa; }
+.logline { font-size: 14px; margin-bottom: 8px; }
+.m { padding: 2px 7px; border-radius: 3px; color: #fff; font-size: 12px; font-family: Consolas, monospace; }
+.m-GET { background: #2f6f3e; } .m-POST { background: #2f4f8f; } .m-PUT { background: #8a6d1d; } .m-DELETE { background: #9b2335; }
+.s-ok { color: #1b6e2a; } .s-err { color: #b00020; }
+pre { background: #111; color: #e6e6e6; padding: 14px; border-radius: 5px; overflow-x: auto; font-size: 13px; margin: 0; max-height: 320px; }
+
+.steps li { margin-bottom: 4px; }
+.arch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.arch .box { border: 2px solid #111; border-radius: 6px; padding: 12px 14px; text-align: center; font-weight: 600; min-width: 160px; }
+.arch .box small { display: block; font-weight: 400; color: #555; margin-top: 4px; font-size: 12px; }
+.arch .arrow { font-size: 12px; text-align: center; color: #444; }
+
+footer { text-align: center; font-size: 12px; color: #777; padding: 18px; border-top: 1px solid #ddd; }
+
+@media (max-width: 640px) {
+  .topbar { height: auto; padding: 10px 16px; }
+  nav a { padding: 6px 8px; font-size: 13px; }
+  main { padding: 18px 16px; }
+  table { font-size: 13px; }
+}
+
+/* small screens: tables scroll inside their panel */
+.panel { overflow-x: auto; }
+@media (max-width: 640px) { .brand span { display: none; } }
